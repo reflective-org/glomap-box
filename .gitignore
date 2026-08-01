@@ -1,0 +1,15 @@
+# build products
+build/
+bin/
+*.o
+*.mod
+*.smod
+
+# run output
+out/
+*.csv
+
+# editor / OS
+.DS_Store
+*.swp
+__pycache__/
