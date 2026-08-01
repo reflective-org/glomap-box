@@ -124,7 +124,9 @@ H2SO4_cm3, SEC_ORG_cm3
 ## Tests
 
 `make test` runs process-isolation checks that assert physical invariants, so
-a failure localises to a pathway rather than reporting "results changed":
+a failure localises to a pathway rather than reporting "results changed".
+`make debug` additionally runs every case under `-fcheck=bounds,pointer
+-ffpe-trap=invalid,zero,overflow -finit-real=snan`.
 
 | test | assertion |
 |---|---|
@@ -135,6 +137,7 @@ a failure localises to a pathway rather than reporting "results changed":
 | 4 | cold clean case ⇒ nucleation exceeds 10⁴ cm⁻³ |
 | 5 | polluted BL ⇒ condensational growth, no runaway nucleation |
 | 6 | 5-mode ⇒ ageing drains insoluble Aitken into soluble Aitken |
+| 7 | all 7 mode configurations run and stay finite |
 
 All output is additionally checked for finiteness and non-negativity.
 

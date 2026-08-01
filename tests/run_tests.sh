@@ -124,6 +124,28 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+banner "7. every supported mode configuration runs and stays finite"
+# Guards the i_mode_setup dispatch in glomap_box_config_mod against a mode/gas
+# index pairing that only fails for one configuration. Setup 6 (dust-only) is
+# the important one: it has no soluble modes and no gas-phase chemistry at all.
+ms_fail=0
+for ms in 1 2 3 4 5 6 8; do
+  sed -e "s/@MS@/$ms/" tests/namelists/mode_setup.nml.in > out/ms_$ms.nml
+  if ! $BIN "out/ms_$ms.nml" > /dev/null 2>&1; then
+    echo "  i_mode_setup=$ms FAILED to run"
+    ms_fail=1
+    continue
+  fi
+  if ! $CHECK "out/ms_$ms.csv" finite > /dev/null; then
+    echo "  i_mode_setup=$ms produced non-finite or negative output"
+    ms_fail=1
+    continue
+  fi
+  echo "  ok: i_mode_setup=$ms ran and output is finite"
+done
+report $ms_fail
+
+# ---------------------------------------------------------------------------
 echo
 echo "======================================================="
 echo " passed: $pass    failed: $fail"

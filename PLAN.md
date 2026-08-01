@@ -72,7 +72,7 @@ Established by inspecting `MetOffice/ukca` at `387c5bb`, before writing code:
 - [x] **1.10** Three example namelists: polluted BL, cold clean free
       troposphere, 5-mode marine.
 - [x] **1.11** Regression suite asserting physical invariants per process
-      (see below). 7/7 passing.
+      (see below). 8/8 passing.
 - [x] **1.12** `README.md` and `PROVENANCE.md`.
 
 ### Verification achieved in Phase 1
@@ -89,7 +89,8 @@ Established by inspecting `MetOffice/ukca` at `387c5bb`, before writing code:
 | finiteness / non-negativity | all columns, all cases |
 | bounds + FPE + snan-init | all 6 cases clean (after the upstream patch) |
 | vendor integrity | 45/46 byte-identical, 1 patched, 0 unexplained |
-| clean-room clone build | independently verified, 7/7 tests pass |
+| clean-room clone build | independently verified, tests pass |
+| all 7 mode configurations | run clean under debug flags, output finite |
 
 ---
 
@@ -122,10 +123,14 @@ Established by inspecting `MetOffice/ukca` at `387c5bb`, before writing code:
 - [ ] **2.3** Assert conservation inside the time loop rather than only
       post-hoc in the CSV, so violations are caught at the step that causes
       them.
-- [ ] **2.4** Exercise the remaining `i_mode_setup` values (3, 4, 5, 6, 8) —
-      only 1 and 2 are currently covered by tests. `6` (dust-only) is the
-      most likely to expose a driver assumption, since it has no soluble
-      modes at all.
+- [x] **2.4** Exercise every `i_mode_setup` value (1, 2, 3, 4, 5, 6, 8). All
+      seven run clean under `make debug` and produce finite, non-negative
+      output; now covered by test 7 via `tests/namelists/mode_setup.nml.in`.
+      Setup 6 (dust-only) was the case to watch, having no soluble modes and
+      no gas-phase chemistry, and it behaves correctly: only the insoluble
+      modes appear, density is dust (2650 kg m⁻³), `Ddry == Dwet` because
+      insoluble dust takes up no water, and the state is static since
+      `l_dust_mp_ageing` is off by default.
 - [ ] **2.5** Cross-check switch combinations: `icoag` 1–4, `ifuchs` 1–2,
       `idcmfp` 1–2, `icondiam` 1–2, `imerge` 1–3, `ibln` 1–3,
       `i_nuc_method` 1–3.
