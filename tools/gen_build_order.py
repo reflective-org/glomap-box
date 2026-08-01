@@ -97,7 +97,12 @@ def emit_make(mod_of, uses_of, build_dir):
         providers = sorted({obj(mod_of[u]) for u in uses_of[path]
                             if u in mod_of and mod_of[u] != path})
         deps = " ".join([path] + providers)
-        print(f"{obj(path)}: {deps}")
+        # The order-only dependency on the build directory is required, not
+        # cosmetic: gfortran writes each module as <name>.mod0 and renames it
+        # into the -J directory. If that directory does not exist the rename
+        # fails with a confusing "Cannot rename module file" error rather than
+        # a missing-directory one.
+        print(f"{obj(path)}: {deps} | {build_dir}")
         print("\t$(COMPILE)")
         print()
 

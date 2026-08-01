@@ -10,6 +10,7 @@ No UM, no MPI, no NetCDF, no external libraries — just `gfortran` and `make`.
 ```sh
 make            # build bin/glomap_box
 make test       # 7 physics regression tests
+make debug      # -fcheck=bounds -ffpe-trap -finit-real=snan
 make run        # run the boundary-layer case
 ./bin/glomap_box namelists/free_troposphere.nml
 ```
@@ -21,10 +22,16 @@ against an array of `nbox` independent grid boxes, with every environmental
 field passed in as an argument. It is a box model already; the UM's
 `ukca_aero_ctl` is just the layer that unpacks tracers into it.
 
-So this repository contains **no modified science**. `src/ukca/` is a
-byte-for-byte copy of the 46-file transitive `USE` closure of
-`ukca_aero_step`, and `src/box/` is a new ~900-line driver that fills the
-argument list. See [PROVENANCE.md](PROVENANCE.md).
+So this repository contains **no modified science**. `src/ukca/` is the 46-file
+transitive `USE` closure of `ukca_aero_step`, copied verbatim except for one
+documented upstream bug fix in `patches/` that is provably inert in release
+builds. `src/box/` is a new ~900-line driver that fills the argument list.
+
+```sh
+make verify-vendor UKCA_ROOT=../ukca   # proves src/ukca/ == upstream + patches/
+```
+
+See [PROVENANCE.md](PROVENANCE.md) and [patches/README.md](patches/README.md).
 
 ## What is active
 
@@ -134,11 +141,12 @@ All output is additionally checked for finiteness and non-negativity.
 ## Layout
 
 ```
-src/ukca/     46 unmodified UKCA files (the ukca_aero_step USE closure)
+src/ukca/     46 UKCA files (the ukca_aero_step USE closure), verbatim
 src/box/      new driver: config, environment, state, output, main
+patches/      the complete reviewable delta against upstream (one patch)
 namelists/    three example cases
 tests/        regression suite + CSV assertions
-tools/        dependency-closure and build-order generator
+tools/        dependency-closure/build-order generator, vendor verifier
 ```
 
 ## Gotchas worth knowing

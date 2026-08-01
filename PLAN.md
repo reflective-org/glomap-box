@@ -48,10 +48,11 @@ Established by inspecting `MetOffice/ukca` at `387c5bb`, before writing code:
 - [x] **1.2** Create the repository at
       `/Users/ali/Documents/GitHub/aerosol-microphysics/glomap-box`, sibling
       to `ukca/`, matching the layout of the other box models in that tree.
-- [x] **1.3** Vendor 46 files byte-for-byte into `src/ukca/`, preserving all
+- [x] **1.3** Vendor 46 files verbatim into `src/ukca/`, preserving all
       copyright headers. Record upstream commit in `PROVENANCE.md`.
       Deliberately re-use `common_mode_setup_interface_mod` rather than
-      reimplementing the `i_mode_setup` dispatch.
+      reimplementing the `i_mode_setup` dispatch. (45 remain byte-for-byte
+      identical; one later took the upstream bug fix found in Phase 2.1.)
 - [x] **1.4** `glomap_box_config_mod` — five namelist groups plus
       `init_ukca_for_box()` performing the four-stage initialisation, and an
       index dispatcher mirroring the UM's `ukca_init` pairings.
@@ -86,16 +87,35 @@ Established by inspecting `MetOffice/ukca` at `387c5bb`, before writing code:
 | nucleation (cold/clean) | burst to 7.5×10⁵ cm⁻³, then coagulation decay |
 | ageing (5-mode) | insoluble Aitken 200 → 2×10⁻³ cm⁻³ into soluble Aitken |
 | finiteness / non-negativity | all columns, all cases |
+| bounds + FPE + snan-init | all 6 cases clean (after the upstream patch) |
+| vendor integrity | 45/46 byte-identical, 1 patched, 0 unexplained |
+| clean-room clone build | independently verified, 7/7 tests pass |
 
 ---
 
-## Phase 2 — numerical hardening `[ ]`
+## Phase 2 — numerical hardening `[~]`
 
-- [ ] **2.1** Run every case under `make debug`
+- [x] **2.1** Run every case under `make debug`
       (`-fcheck=bounds,pointer -ffpe-trap=invalid,zero,overflow
-      -finit-real=snan`) and fix anything it surfaces. `-finit-real=snan` is
-      the valuable one: it will catch any `ukca_aero_step` argument the driver
-      leaves genuinely uninitialised, as opposed to intentionally zero.
+      -finit-real=snan`). **All six cases now pass**, which is the strongest
+      available evidence that the driver leaves no `ukca_aero_step` argument
+      uninitialised: `-finit-real=snan` plus `-ffpe-trap=invalid` turns any
+      genuinely-unset real into an immediate abort.
+
+      This surfaced one real **upstream UKCA defect**, now carried as
+      `patches/0001-guard-msec_org-zero-index.patch`: `ukca_aero_step.F90`
+      indexes `condensable_choice(msec_org)` and `mm_gas(msec_org)` before the
+      `IF (msec_org > 0)` guard three lines below, so every mode setup without
+      secondary organics — including the default `i_mode_setup = 1` — reads
+      out of bounds. Harmless when optimised (the value is discarded), fatal
+      under bounds checking. Release output is byte-identical with and without
+      the patch. See `patches/README.md`; should go upstream.
+
+      It also surfaced a build defect of ours: the generated object rules had
+      no order-only dependency on the build directory, so a compile could run
+      before `build/` existed and fail inside gfortran's `.mod0` → `.mod`
+      rename. Fixed in `tools/gen_build_order.py`; parallel builds (`-j8`)
+      now also verified.
 - [ ] **2.2** Timestep convergence study: halve `dt_chem` and raise `nzts`,
       confirm solutions converge. The condensation/nucleation competition
       substepping (`nzts`) is the sensitive one.

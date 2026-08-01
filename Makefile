@@ -20,12 +20,17 @@ endif
 BUILD   ?= build
 BIN     ?= bin
 SRC     ?= src
+UKCA_ROOT ?= ../ukca
 TARGET  := $(BIN)/glomap_box
 
 # -fno-range-check is required: the vendored UKCA sources use integer
 # constants (missing-data indicators) that overflow the default checks.
 FCFLAGS ?= -O2 -ffree-line-length-none -fno-range-check -J$(BUILD) -I$(BUILD)
-LDFLAGS ?=
+
+# Deliberately `:=` not `?=`: the box model needs no link flags, and `?=`
+# would inherit a stray LDFLAGS from the user's shell profile. A command-line
+# override (make LDFLAGS=...) still takes precedence over this.
+LDFLAGS :=
 
 # Stricter build used by `make debug`.
 DEBUGFLAGS := -O0 -g -ffree-line-length-none -fno-range-check \
@@ -36,7 +41,7 @@ COMPILE = $(FC) $(FCFLAGS) -c $< -o $@
 
 DEPFILE := $(BUILD)/depend.mk
 
-.PHONY: all run test check clean debug distclean
+.PHONY: all run test check clean debug distclean verify-vendor
 
 all: $(TARGET)
 
@@ -65,6 +70,10 @@ test: $(TARGET)
 
 check:
 	@python3 tools/gen_build_order.py --check $(SRC)
+
+# Confirm src/ukca/ is upstream UKCA plus exactly patches/, nothing more.
+verify-vendor:
+	@UKCA_ROOT=$(UKCA_ROOT) ./tools/verify_vendor.sh
 
 clean:
 	rm -rf $(BUILD) $(BIN)

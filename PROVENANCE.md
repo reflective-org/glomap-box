@@ -1,7 +1,19 @@
 # Provenance of the vendored UKCA sources
 
-The `src/ukca/` directory contains files copied **byte-for-byte, unmodified**
-from the UKCA repository. They retain their original copyright headers.
+The `src/ukca/` directory contains files copied from the UKCA repository,
+retaining their original copyright headers. 45 of the 46 are **byte-for-byte
+identical** to upstream; one carries a single documented upstream bug fix (see
+[Patches](#patches) below).
+
+Verify this at any time against a UKCA checkout:
+
+```sh
+make verify-vendor UKCA_ROOT=/path/to/ukca
+# => identical to upstream : 45
+#    differ only by patches: 1
+#    unexplained differences: 0
+#    PASS: src/ukca/ is upstream + patches/ exactly
+```
 
 | item | value |
 |---|---|
@@ -9,7 +21,7 @@ from the UKCA repository. They retain their original copyright headers.
 | upstream commit | `387c5bb0f1166e67f029930ba624bf159bc68627` |
 | upstream tag/branch | `main` (release 2026.7.1 lineage) |
 | licence | BSD 3-Clause, Crown Copyright Met Office (see `LICENCE`) |
-| files vendored | 46 |
+| files vendored | 46 (45 byte-identical, 1 patched) |
 
 Individual GLOMAP science routines additionally carry
 `(c) [University of Leeds] [2008]`, licensed to the Met Office under the UKCA
@@ -25,28 +37,45 @@ python3 tools/gen_build_order.py --check src
 # => OK: 51 files, no external module dependencies
 ```
 
+The closure of `ukca_aero_step` is 45 files, counting `ukca_aero_step.F90`
+itself. One further file is vendored deliberately:
+`common_mode_setup_interface_mod.F90`, which dispatches `i_mode_setup` to the
+right `ukca_mode_*` routine — re-used rather than reimplemented. All of its
+own dependencies were already in the closure, so it contributes only itself.
+That gives 46 files.
+
 `ukca_aero_step` is the GLOMAP-mode microphysics driver. It is already written
 against an array of `nbox` independent grid boxes with all environmental
 fields passed as arguments, which is why a box model needs no science changes
 at all — only a driver that fills those arguments.
-
-Two files are outside that closure and were added deliberately:
-
-* `common_mode_setup_interface_mod.F90` — dispatches `i_mode_setup` to the
-  right `ukca_mode_*` routine, reused rather than reimplemented.
-* `ukca_aero_step.F90` — the closure root itself.
 
 Notably the closure needs **no UM infrastructure stubs**. The UKCA repository
 already ships standalone `parkind1`, `yomhook`, `umPrintMgr`, `ereport_mod`
 and `errormessagelength_mod` under `src/control/legacy/`, so the box model
 links with zero external dependencies.
 
+## Patches
+
+`patches/` holds the complete, reviewable delta against upstream. Currently one
+patch: `0001-guard-msec_org-zero-index.patch`, which moves two array reads
+inside an existing `IF (msec_org > 0)` guard in `ukca_aero_step.F90`.
+
+Without it, any mode setup lacking secondary organics — including the default
+`i_mode_setup = 1` — indexes `condensable_choice(0)` and `mm_gas(0)`. That is
+harmless in an optimised build (the value is computed then discarded) but
+aborts immediately under bounds checking, making `make debug` unusable.
+
+Release-build output is byte-identical with and without the patch for all three
+example cases, so no result depends on it. Full rationale and verification are
+in `patches/README.md`. It should be reported upstream.
+
 ## Refreshing against a newer UKCA
 
 1. Point `UKCA_ROOT` at an updated checkout.
 2. Re-run the closure computation there to get the current file list.
 3. Copy the listed files over `src/ukca/`, update the commit hash above.
-4. `make clean && make && make test`.
+4. Re-apply `patches/*.patch`, dropping any that upstream has since fixed.
+5. `make clean && make && make test && make verify-vendor`.
 
 Test 1 (`all processes off => state is invariant`) and test 2 (mass
 conservation under coagulation) are the ones most likely to catch an
