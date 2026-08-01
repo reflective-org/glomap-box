@@ -9,7 +9,7 @@ No UM, no MPI, no NetCDF, no external libraries — just `gfortran` and `make`.
 
 ```sh
 make            # build bin/glomap_box
-make test       # 7 physics regression tests
+make test       # 8 physics regression tests
 make debug      # -fcheck=bounds -ffpe-trap -finit-real=snan
 make run        # run the boundary-layer case
 ./bin/glomap_box namelists/free_troposphere.nml
