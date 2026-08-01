@@ -9,8 +9,8 @@ No UM, no MPI, no NetCDF, no external libraries — just `gfortran` and `make`.
 
 ```sh
 make            # build bin/glomap_box
-make test       # 8 physics regression tests
-make debug      # -fcheck=bounds -ffpe-trap -finit-real=snan
+make test       # 9 regression tests
+make debugtest  # rerun every case under bounds + FP-trap + snan-init
 make run        # run the boundary-layer case
 ./bin/glomap_box namelists/free_troposphere.nml
 ```
@@ -23,9 +23,9 @@ field passed in as an argument. It is a box model already; the UM's
 `ukca_aero_ctl` is just the layer that unpacks tracers into it.
 
 So this repository contains **no modified science**. `src/ukca/` is the 46-file
-transitive `USE` closure of `ukca_aero_step`, copied verbatim except for one
-documented upstream bug fix in `patches/` that is provably inert in release
-builds. `src/box/` is a new ~900-line driver that fills the argument list.
+transitive `USE` closure of `ukca_aero_step`, copied verbatim except for two
+documented upstream bug fixes in `patches/`, neither of which changes any
+numerical result. `src/box/` is a new ~900-line driver that fills the argument list.
 
 ```sh
 make verify-vendor UKCA_ROOT=../ukca   # proves src/ukca/ == upstream + patches/
@@ -44,9 +44,10 @@ See [PROVENANCE.md](PROVENANCE.md) and [patches/README.md](patches/README.md).
 | ageing (insoluble → soluble) | **on** | `ukca_ageing` |
 | mode merging / remoding | **on** | `ukca_remode` |
 | water uptake, wet size, density | **on** | `ukca_volume_mode`, `ukca_water_content_v` |
-| wet oxidation, cloud processing | off | needs cloud fields |
+| wet oxidation of SO₂ | off | needs cloud water + oxidants |
 | dry deposition, sedimentation | off | needs surface/column data |
 | nucleation + impaction scavenging | off | needs precipitation profile |
+| cloud processing / activation | off (`iactmethod=0`) | `ukca_cloudproc` |
 | nitrate / ammonium production | off | needs HNO₃/NH₃ chemistry |
 
 The disabled processes are compiled in and reachable — they are switched off
@@ -86,7 +87,7 @@ Five optional groups; anything omitted keeps the default in
 &box_gas      h2so4_init, h2so4_prod, sec_org_init, sec_org_prod /
 &box_process  cond_on, nucl_on, coag_on, bln_on, i_nuc_method, ibln,
               icoag, imerge, ifuchs, idcmfp, icondiam, intraoff,
-              interoff, checkmd_nd, act_dryr /
+              interoff, iactmethod, checkmd_nd, act_dryr /
 ```
 
 Initial state is given per mode as a number concentration (`nd_init`, cm⁻³)
@@ -125,11 +126,15 @@ H2SO4_cm3, SEC_ORG_cm3
 
 `make test` runs process-isolation checks that assert physical invariants, so
 a failure localises to a pathway rather than reporting "results changed".
-`make debug` additionally runs every case under `-fcheck=bounds,pointer
--ffpe-trap=invalid,zero,overflow -finit-real=snan`.
+`make debugtest` additionally reruns every case under `-fcheck=bounds,pointer
+-ffpe-trap=invalid,zero,overflow -finit-real=snan`. The debug build uses its
+own `build-debug/` and `bin-debug/` directories, because sharing them with the
+release build let `make && make debug` find every object already up to date
+and quietly hand back the unchecked `-O2` binary.
 
 | test | assertion |
 |---|---|
+| −1 | harness self-check: a failing run is actually detected |
 | 0 | dependency closure has no external modules |
 | 1 | all processes off ⇒ state exactly invariant |
 | 2 | coagulation only ⇒ number falls, dry mass conserved (< 10⁻⁶) |
@@ -139,6 +144,11 @@ a failure localises to a pathway rather than reporting "results changed".
 | 6 | 5-mode ⇒ ageing drains insoluble Aitken into soluble Aitken |
 | 7 | all 7 mode configurations run and stay finite |
 
+Test −1 exists because the suite was briefly able to pass against a binary
+that never ran: `ereport` terminated with a bare `STOP`, which exits 0. Each
+case now also deletes its CSV first and requires the run to recreate it, so a
+stale file cannot be asserted against.
+
 All output is additionally checked for finiteness and non-negativity.
 
 ## Layout
@@ -146,7 +156,7 @@ All output is additionally checked for finiteness and non-negativity.
 ```
 src/ukca/     46 UKCA files (the ukca_aero_step USE closure), verbatim
 src/box/      new driver: config, environment, state, output, main
-patches/      the complete reviewable delta against upstream (one patch)
+patches/      the complete reviewable delta against upstream (two patches)
 namelists/    three example cases
 tests/        regression suite + CSV assertions
 tools/        dependency-closure/build-order generator, vendor verifier
@@ -175,6 +185,12 @@ number concentration is zero. `ukca_calc_drydiam` aborts on `dvol <= 0`, so a
 literal zero-filled state fails immediately. `init_state` seeds each active
 mode at its mid-point mass (`mmid`) and sets `nd = num_eps` before applying
 the requested population.
+
+Air properties (`dvisc`, `mfpa`) use UKCA's own expressions from
+`ukca_aero_ctl`, not equivalent-looking textbook fits. This matters: `mfpa`
+sets the Knudsen number in condensation and in the coagulation kernel, and a
+generic λ ∝ T/p form diverges from UKCA's λ ∝ T²/((T+120)·p) by ~9% at
+200 hPa.
 
 ## Licence
 

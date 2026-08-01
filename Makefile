@@ -35,13 +35,13 @@ LDFLAGS :=
 # Stricter build used by `make debug`.
 DEBUGFLAGS := -O0 -g -ffree-line-length-none -fno-range-check \
               -fcheck=bounds,pointer -ffpe-trap=invalid,zero,overflow \
-              -finit-real=snan -J$(BUILD) -I$(BUILD)
+              -finit-real=snan -J build-debug -I build-debug
 
 COMPILE = $(FC) $(FCFLAGS) -c $< -o $@
 
 DEPFILE := $(BUILD)/depend.mk
 
-.PHONY: all run test check clean debug distclean verify-vendor
+.PHONY: all run test check clean debug debugtest distclean verify-vendor
 
 all: $(TARGET)
 
@@ -58,8 +58,24 @@ $(TARGET): $(OBJS) | $(BIN)
 	$(FC) $(FCFLAGS) $(OBJS) -o $@ $(LDFLAGS)
 	@echo "built $@"
 
+# Debug gets its own object and binary directories. Sharing them with the
+# release build means `make && make debug` finds every object already up to
+# date and quietly leaves you with the -O2, no-checking binary -- exactly when
+# you are trying to chase a bounds or NaN problem.
 debug:
-	@$(MAKE) FCFLAGS="$(DEBUGFLAGS)" all
+	@$(MAKE) BUILD=build-debug BIN=bin-debug FCFLAGS="$(DEBUGFLAGS)" all
+	@echo "debug binary: bin-debug/glomap_box"
+
+# Run every shipped case under the debug build's checking.
+debugtest: debug
+	@mkdir -p out
+	@rc=0; for n in namelists/*.nml tests/namelists/*.nml; do \
+	  case "$$n" in *.nml.in) continue;; esac; \
+	  ./bin-debug/glomap_box "$$n" > /dev/null 2>&1 \
+	    && printf '  ok   %s\n' "$$n" \
+	    || { printf '  FAIL %s\n' "$$n"; rc=1; }; \
+	done; \
+	[ $$rc -eq 0 ] && echo "all cases clean under $(DEBUGFLAGS)" || exit 1
 
 run: $(TARGET)
 	@mkdir -p out
@@ -76,7 +92,7 @@ verify-vendor:
 	@UKCA_ROOT=$(UKCA_ROOT) ./tools/verify_vendor.sh
 
 clean:
-	rm -rf $(BUILD) $(BIN)
+	rm -rf $(BUILD) $(BIN) build-debug bin-debug
 
 distclean: clean
 	rm -rf out

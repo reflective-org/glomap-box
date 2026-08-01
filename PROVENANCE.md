@@ -1,16 +1,16 @@
 # Provenance of the vendored UKCA sources
 
 The `src/ukca/` directory contains files copied from the UKCA repository,
-retaining their original copyright headers. 45 of the 46 are **byte-for-byte
-identical** to upstream; one carries a single documented upstream bug fix (see
+retaining their original copyright headers. 44 of the 46 are **byte-for-byte
+identical** to upstream; two carry documented upstream bug fixes (see
 [Patches](#patches) below).
 
 Verify this at any time against a UKCA checkout:
 
 ```sh
 make verify-vendor UKCA_ROOT=/path/to/ukca
-# => identical to upstream : 45
-#    differ only by patches: 1
+# => identical to upstream : 44
+#    differ only by patches: 2
 #    unexplained differences: 0
 #    PASS: src/ukca/ is upstream + patches/ exactly
 ```
@@ -21,7 +21,7 @@ make verify-vendor UKCA_ROOT=/path/to/ukca
 | upstream commit | `387c5bb0f1166e67f029930ba624bf159bc68627` |
 | upstream tag/branch | `main` (release 2026.7.1 lineage) |
 | licence | BSD 3-Clause, Crown Copyright Met Office (see `LICENCE`) |
-| files vendored | 46 (45 byte-identical, 1 patched) |
+| files vendored | 46 (44 byte-identical, 2 patched) |
 
 Individual GLOMAP science routines additionally carry
 `(c) [University of Leeds] [2008]`, licensed to the Met Office under the UKCA
@@ -56,18 +56,21 @@ links with zero external dependencies.
 
 ## Patches
 
-`patches/` holds the complete, reviewable delta against upstream. Currently one
-patch: `0001-guard-msec_org-zero-index.patch`, which moves two array reads
-inside an existing `IF (msec_org > 0)` guard in `ukca_aero_step.F90`.
+`patches/` holds the complete, reviewable delta against upstream. Two patches,
+both fixing genuine upstream defects and neither changing any numerical result:
 
-Without it, any mode setup lacking secondary organics — including the default
-`i_mode_setup = 1` — indexes `condensable_choice(0)` and `mm_gas(0)`. That is
-harmless in an optimised build (the value is computed then discarded) but
-aborts immediately under bounds checking, making `make debug` unusable.
+* **`0001-guard-msec_org-zero-index.patch`** — `ukca_aero_step.F90` indexes
+  `condensable_choice(msec_org)` and `mm_gas(msec_org)` before the
+  `IF (msec_org > 0)` guard three lines below. Any mode setup lacking secondary
+  organics — including the default `i_mode_setup = 1` — therefore reads out of
+  bounds. Inert when optimised (the value is discarded), fatal under bounds
+  checking.
+* **`0002-ereport-nonzero-exit-status.patch`** — `ereport_mod.F90` terminates a
+  fatal error with a bare `STOP`, which exits with status **0**, so every UKCA
+  abort looked like success to the shell. Only reachable on the abort path.
 
-Release-build output is byte-identical with and without the patch for all three
-example cases, so no result depends on it. Full rationale and verification are
-in `patches/README.md`. It should be reported upstream.
+Full rationale and verification for each are in `patches/README.md`. Both
+should be reported upstream.
 
 ## Refreshing against a newer UKCA
 

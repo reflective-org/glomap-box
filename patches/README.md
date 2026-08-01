@@ -54,6 +54,41 @@ value never influenced results.
 **Status.** Should be reported upstream to MetOffice/ukca. Present in
 `387c5bb`.
 
+---
+
+## 0002-ereport-nonzero-exit-status.patch
+
+**Defect.** `ereport_mod.F90` handles a fatal error (`error_status > 0`) with a
+bare `STOP`, which in Fortran terminates with exit status **0**. Every UKCA
+abort therefore looked like success to the shell:
+
+```console
+$ ./bin/glomap_box /nonexistent.nml; echo $?
+UKCA ERROR in READ_BOX_NAMELIST: cannot open namelist file /nonexistent.nml
+0
+```
+
+**Impact.** Severe for a standalone tool. Any script, `make` target or CI job
+that tests the exit status treats a crashed run as a passing one. It defeated
+this repository's own test suite, which could report `passed: 8 failed: 0`
+against a binary that never ran.
+
+Inside the UM this is harmless — the UM aborts through its own MPI-aware error
+path and never relies on `ereport`'s exit status — which is presumably why it
+was never noticed. `src/control/legacy/ereport_mod.F90` is a UKCA-supplied
+standalone shim, not UM code and not science, so the correct exit status is
+squarely its responsibility.
+
+**Fix.** `STOP 1` instead of `STOP`, preceded by `FLUSH(6)` so the diagnostic
+is not lost when output is redirected.
+
+**Verification.** Fatal errors now exit 1, successful runs exit 0. No effect on
+numerical results — the statement is only reachable on the abort path.
+
+**Status.** Should be reported upstream. Present in `387c5bb`.
+
+---
+
 ### Related, not patched
 
 The same shape appears in `ukca_coarse_no3_mod.F90:211` and

@@ -44,20 +44,25 @@ SUBROUTINE set_box_env(env, nbox, t_in, p_in, rh_in, s_in, height_in,          &
                        pbl_in, volume_in)
 
 USE ukca_config_constants_mod, ONLY: boltzmann, r
+USE ukca_constants,            ONLY: pi
 
 IMPLICIT NONE
 TYPE(box_env_type), INTENT(OUT) :: env
 INTEGER, INTENT(IN) :: nbox
 REAL,    INTENT(IN) :: t_in, p_in, rh_in, s_in, height_in, pbl_in, volume_in
 
-! Reference values for the Sutherland / mean-free-path fits below, taken from
-! the same expressions used in the UM's UKCA interface.
-REAL, PARAMETER :: mfpa_ref  = 6.6e-8      ! m, at p_ref and t_ref_mfp
-REAL, PARAMETER :: p_ref     = 1.01325e5   ! Pa
-REAL, PARAMETER :: t_ref_mfp = 293.15      ! K
-REAL, PARAMETER :: dvisc_ref = 1.8325e-5   ! kg m-1 s-1
+! Dynamic viscosity and mean free path are computed with exactly the
+! expressions UKCA itself uses in ukca_aero_ctl (see ukca_aero_ctl.F90,
+! "no conc of air" loop). Reproducing them rather than substituting an
+! equivalent-looking fit matters: mfpa sets the Knudsen number in
+! ukca_conden and in the coagulation kernel, and a generic lambda ~ T/p
+! form diverges from UKCA's lambda ~ T^2/((T+120)*p) by ~9% at 200 hPa.
+REAL, PARAMETER :: ma        = 4.78e-26    ! mass of an air molecule (kg)
+REAL, PARAMETER :: dvisc_ref = 1.83e-5     ! kg m-1 s-1
 REAL, PARAMETER :: t_suth    = 120.0       ! K, Sutherland constant
+REAL, PARAMETER :: t_suth_num= 416.16      ! K, = t_ref_vis + t_suth
 REAL, PARAMETER :: t_ref_vis = 296.16      ! K
+REAL :: vba                                ! mean thermal speed of air (m/s)
 
 env%nbox = nbox
 ALLOCATE(env%t(nbox), env%tsqrt(nbox), env%pmid(nbox), env%pupper(nbox),       &
@@ -87,10 +92,11 @@ env%aird   = p_in / (boltzmann * 1.0e6 * t_in)   ! molecules cm-3
 env%airdm3 = env%aird * 1.0e6
 env%rhoa   = p_in / (r * t_in)
 
-! Mean free path and dynamic viscosity of air
-env%mfpa  = mfpa_ref * (p_ref / p_in) * (t_in / t_ref_mfp)
-env%dvisc = dvisc_ref * ((t_ref_vis + t_suth) / (t_in + t_suth)) *             &
-            ((t_in / t_ref_vis)**1.5)
+! Dynamic viscosity and mean free path, as in ukca_aero_ctl
+env%dvisc = dvisc_ref * (t_suth_num / (t_in + t_suth)) *                       &
+            (SQRT(t_in / t_ref_vis)**3)
+vba       = SQRT(8.0 * boltzmann * t_in / (pi * ma))
+env%mfpa  = 2.0 * env%dvisc / (env%rhoa * vba)
 
 ! Mass of air in the notional box. Only the ratio s0g/sm matters to the
 ! microphysics (it recovers a volume mixing ratio), so any consistent

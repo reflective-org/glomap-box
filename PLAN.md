@@ -72,7 +72,7 @@ Established by inspecting `MetOffice/ukca` at `387c5bb`, before writing code:
 - [x] **1.10** Three example namelists: polluted BL, cold clean free
       troposphere, 5-mode marine.
 - [x] **1.11** Regression suite asserting physical invariants per process
-      (see below). 8/8 passing.
+      (see below). 9/9 passing.
 - [x] **1.12** `README.md` and `PROVENANCE.md`.
 
 ### Verification achieved in Phase 1
@@ -91,6 +91,11 @@ Established by inspecting `MetOffice/ukca` at `387c5bb`, before writing code:
 | vendor integrity | 45/46 byte-identical, 1 patched, 0 unexplained |
 | clean-room clone build | independently verified, tests pass |
 | all 7 mode configurations | run clean under debug flags, output finite |
+| gas-phase unit conversion | H₂SO₄ mass budget closes to 3×10⁻⁶ relative |
+| 96-argument call | position-for-position identical to `ukca_aero_ctl`'s |
+| `dp_init` → `md` inversion | 40/200/2000 nm round-trip exactly |
+| air properties | `dvisc`/`mfpa` identical to `ukca_aero_ctl`'s expressions |
+| test suite integrity | fails correctly against a stubbed-out binary |
 
 ---
 
@@ -123,6 +128,52 @@ Established by inspecting `MetOffice/ukca` at `387c5bb`, before writing code:
 - [ ] **2.3** Assert conservation inside the time loop rather than only
       post-hoc in the CSV, so violations are caught at the step that causes
       them.
+- [x] **2.6** Independent correctness review of the driver (subagent). The four
+      highest-risk areas all came back clean, and two were confirmed
+      quantitatively rather than by inspection:
+      the `s0g`/`s0g_dot` unit conversion closes the H₂SO₄ mass budget to
+      3×10⁻⁶ relative on the condensation-only case; all 96 arguments to
+      `ukca_aero_step` are position-for-position identical to the dummy list
+      and to `ukca_aero_ctl`'s call; all 18 dummies fed the shared `zeros`
+      array are `INTENT(IN)`, so there is no aliasing hazard; and the
+      `dp_init → md` inversion round-trips 40/200/2000 nm exactly.
+
+      It found four real defects, all now fixed (see Phase 2.7).
+- [x] **2.7** Fix the defects that review surfaced:
+      * **Test suite could pass without running the model.** `ereport` used a
+        bare `STOP`, which exits 0, and the CSV assertions read whatever file
+        was already on disk. Substituting a `exit 0` stub for the binary
+        produced `passed: 8 failed: 0`. Fixed by
+        `patches/0002-ereport-nonzero-exit-status.patch` (`STOP 1`), by
+        deleting each expected CSV before its run and requiring it to
+        reappear, and by adding test −1, a harness self-check that refuses to
+        continue if a deliberately-failing run reports success. Both
+        substitution attacks now fail the suite.
+      * **Namelist typos were silently ignored.** `IOSTAT` was captured and
+        never examined, so one misspelled name applied the values before it,
+        silently defaulted everything after it, and ran a different
+        atmosphere than requested. Groups are still optional, but a group that
+        *is* present must now parse completely or it is fatal; added
+        `validate_config()` for range checks on top.
+      * **`make debug` handed back the release binary.** It reused `build/`,
+        whose objects were already up to date, so `make && make debug` did
+        nothing. Debug now builds into `build-debug/`/`bin-debug/`. Verified by
+        reverting patch 0001: the release binary runs clean while the debug
+        binary traps, which proves the checking is genuinely active *and* that
+        the patched bug really is inert when optimised.
+      * **`mfpa` diverged from UKCA's own expression.** The driver used a
+        generic λ ∝ T/p fit; UKCA computes λ = 2·dvisc/(ρ·v̄) giving
+        λ ∝ T²/((T+120)·p). Deviation reached +8.9% at 200 hPa, shifting
+        free-troposphere `N_nucsol` by 0.4%. Both `dvisc` and `mfpa` now use
+        `ukca_aero_ctl`'s expressions verbatim. This mattered less for absolute
+        accuracy than for Phase 3.4: benchmarking against other box models is
+        meaningless if the air properties differ from the reference model's.
+
+      Also from the review's notes: `iactmethod` was hard-coded to 1, so
+      `ukca_cloudproc` was called every step and was a no-op only because the
+      cloud fields arrived as zeros. It is now a namelist switch defaulting to
+      0, making the documented intent real. `n_merge` is now zeroed per step to
+      match `ukca_aero_ctl`.
 - [x] **2.4** Exercise every `i_mode_setup` value (1, 2, 3, 4, 5, 6, 8). All
       seven run clean under `make debug` and produce finite, non-negative
       output; now covered by test 7 via `tests/namelists/mode_setup.nml.in`.
@@ -221,3 +272,5 @@ code.
   dynamic treatment.
 - Validation so far is internal consistency and qualitative physics. Phase 3
   is what would make results quotable.
+- Two upstream UKCA defects are carried as local patches rather than fixed
+  upstream; both should be reported to MetOffice/ukca.

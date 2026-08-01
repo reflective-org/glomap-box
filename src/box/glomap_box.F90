@@ -18,7 +18,9 @@
 !
 !   Wet chemistry, cloud processing, dry deposition, sedimentation and
 !   scavenging are compiled in but switched OFF: they need column or surface
-!   information that a single box does not carry.
+!   information that a single box does not carry. Cloud processing is off by
+!   virtue of iactmethod = 0 (ukca_aero_step gates it on iactmethod > 0), not
+!   merely because the cloud fraction fields arrive as zero.
 !
 !   Usage:   glomap_box [namelist_file]
 !   Default namelist: namelists/boundary_layer.nml
@@ -36,8 +38,8 @@ USE glomap_box_config_mod,         ONLY: read_box_namelist, init_ukca_for_box,  
     box_volume, i_mode_setup, nd_init, dp_init, mfrac_init,                     &
     h2so4_init, h2so4_prod, sec_org_init, sec_org_prod,                         &
     cond_on, nucl_on, coag_on, bln_on, i_nuc_method, ibln, icoag, imerge,       &
-    ifuchs, idcmfp, icondiam, intraoff, interoff, checkmd_nd, iextra_checks,    &
-    act_dryr
+    ifuchs, idcmfp, icondiam, intraoff, interoff, iactmethod, checkmd_nd,       &
+    iextra_checks, act_dryr
 USE glomap_box_env_mod,            ONLY: box_env_type, set_box_env
 USE glomap_box_state_mod,          ONLY: box_state_type, allocate_state,        &
                                          init_state, update_size
@@ -120,8 +122,10 @@ CALL write_table_row(time_s, st, env)
 ! ---------------------------------------------------------------------------
 DO istep = 1, nsteps
 
-  ! Budget fields accumulate over one chemistry step; reset each step.
+  ! Budget fields and the mode-merge counter accumulate over one chemistry
+  ! step; upstream ukca_aero_ctl resets both per call, so do the same.
   st%bud_aer_mas = 0.0
+  st%n_merge     = 0
 
   CALL ukca_aero_step(                                                         &
     nbox, nchemg, nadvg, nbudaer,                                              &
@@ -141,7 +145,7 @@ DO istep = 1, nsteps
     cond_on, nucl_on, coag_on, bln_on, icoag,                                   &
     imerge, 0, 0, 0.0,                      & ! fine/coarse NO3 off, hno3_uptake_coeff
     ifuchs, idcmfp, icondiam, ibln, i_nuc_method,                               &
-    1, 1, 1, ichem, .FALSE., .FALSE.,       & ! iactmethod, iddepaer, inucscav
+    iactmethod, 1, 1, ichem, .FALSE., .FALSE., & ! iddepaer, inucscav unused (off)
     verbose, checkmd_nd, intraoff, interoff,                                    &
     st%s0g_dot, zeros, zeros, st%pvol, st%pvol_wat,                             &
     jlabove, ilscat, st%n_merge, env%height, env%htpbl)
