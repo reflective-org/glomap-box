@@ -1,0 +1,15 @@
+# src/ukca/ is upstream MetOffice/ukca code copied in verbatim (see
+# PROVENANCE.md), not code authored here. Marking it vendored keeps GitHub's
+# language statistics and diff summaries pointed at src/box/ -- the ~1.1k lines
+# of driver that are actually this repository's contribution -- rather than
+# reporting the 31.5k vendored lines as ours.
+src/ukca/** linguist-vendored
+
+# Deliberately NOT marked -diff: changes to src/ukca/ arrive only via patches/,
+# and those diffs are exactly what a reviewer needs to see.
+
+# Fortran sources are text; normalise line endings.
+*.F90 text
+*.nml text
+*.md  text
+*.sh  text eol=lf
