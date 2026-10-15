@@ -1,0 +1,9 @@
+mode uptake / exact, median diameters inside the mode's size range (220 K/50 hPa and 288 K/1000 hPa)
+mode   icondiam=1     icondiam=2 as coded   with exp(0.5*aa*ln2 sg)
+nuc    0.65-0.66      1.54-1.54             1.00-1.01
+ait    0.65-0.73      1.41-1.46             0.98-1.05
+acc    0.80-0.91      1.03-1.09             0.95-1.03
+cor    0.43-0.78      0.76-1.05             0.72-1.03
+box model, Aitken mode, first-step H2SO4 uptake rate (1/s)
+  icondiam=1 0.0015209, icondiam=2 as coded 0.0033012, icondiam=2 fixed 0.0022872
+  coded/median 2.171, coded/fixed 1.443
