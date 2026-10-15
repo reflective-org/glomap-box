@@ -1,0 +1,20 @@
+--- a/src/ukca/ukca_solvecoagnucl_v.F90
++++ b/src/ukca/ukca_solvecoagnucl_v.F90
+@@ -74,7 +74,7 @@
+ ! In this case, B^2 = 4AC, and B=0, so C must also = 0
+ ! in which case we have dN/dt = A*N^2 which has solution
+ !
+-!       N=1/(1/N0-3*A*deltat)
++!       N=1/(1/N0-A*deltat)
+ !
+ ! 5) [LOGIC2A is true]  : A == 0 and B /= 0
+ !
+@@ -256,7 +256,7 @@
+ WHERE (logic1ca(:)) ierr(:)=1 ! ! A /= 0, D=0 & B=0
+ !
+ ! Below is for case where A /= 0, D = 0 and B=0
+-WHERE (logic1cb(:)) ndnew(:)=1.0/(1.0/nd(:)-3.0*a(:)*dtz)
++WHERE (logic1cb(:)) ndnew(:)=1.0/(1.0/nd(:)-a(:)*dtz)
+ 
+ ! Below is for case where A == 0, B /= 0 (==> D<0 )
+ WHERE (logic2a(:))
