@@ -1,0 +1,14 @@
+--- a/src/ukca/ukca_volume_mode.F90
++++ b/src/ukca/ukca_volume_mode.F90
+@@ -251,7 +251,10 @@
+ REAL    :: massh2so4kg(nbox)
+ REAL    :: masswaterkg(nbox)
+ 
+-CHARACTER(LEN=errormessagelength) :: cmessage
++! The size-check message below is about 410 characters, longer than
++! errormessagelength (256); writing past the end of an internal file
++! stops the run before ereport is called.
++CHARACTER(LEN=4*errormessagelength) :: cmessage
+ REAL, PARAMETER :: fhyg_aom=0.65
+ REAL, PARAMETER :: mm_age_org=0.150
+ REAL, PARAMETER :: mm_pom=0.0168

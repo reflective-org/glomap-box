@@ -1,0 +1,8 @@
+UP-7 (nucl_case.nml, i_mode_setup = 1, nucleation on)
+  upstream release: exit 0  
+  upstream debug: exit 2  At line 1022 of file src/ukca/ukca_aero_step.F90 Fortran runtime error: Index '0' of dimension 1 of array 'condensable_choice' below lower bound of 1 
+  head release: exit 0  
+  release output with and without the change: byte-identical
+UP-11 (trip_volume_mode.F90)
+  head: exit 2  At line 876 of file src/ukca/ukca_volume_mode.F90 Fortran runtime error: End of record 
+  fix11: exit 1  UKCA ERROR in UKCA_VOLUME_MODE: Minimum value of "wetdp" or "drydp" or "wvol" 
