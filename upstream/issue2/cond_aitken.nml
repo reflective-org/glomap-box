@@ -1,0 +1,42 @@
+! MetOffice/ukca#55: soluble Aitken mode only (1e4 cm-3, 25 nm), 220 K, 50 hPa, RH 5 %.
+&box_run
+  run_name     = 'aitken_cond'
+  nsteps       = 360
+  dt_chem      = 60.0
+  nmts         = 1
+  nzts         = 15
+  output_every = 1
+  output_file  = '@OUT@'
+  verbose      = 0
+/
+&box_env
+  temperature = 220.0
+  pressure    = 5000.0
+  rel_humid   = 0.05
+  spec_humid  = -1.0
+  height      = 20000.0
+  pbl_height  = 1000.0
+  box_volume  = 1.0
+/
+&box_aerosol
+  i_mode_setup = 1
+  nd_init  =   0.0, 1.0e4,  0.0,  0.0,  0.0,  0.0,  0.0,  0.0
+  dp_init  =  -1.0, 25.0e-9, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0
+/
+&box_gas
+  h2so4_init   = 1.0e8
+  h2so4_prod   = 0.0
+  sec_org_init = 0.0
+  sec_org_prod = 0.0
+/
+&box_process
+  cond_on      = 1
+  nucl_on      = 0
+  coag_on      = 0
+  bln_on       = 0
+  icoag        = 1
+  imerge       = 1
+  ifuchs       = @IFUCHS@
+  idcmfp       = @IDCMFP@
+  icondiam     = 2
+/

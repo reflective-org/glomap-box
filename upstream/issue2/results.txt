@@ -1,0 +1,45 @@
+coagulation, N/N0 after 72 h (all modes)
+  current_coag_icoag1      0.1216
+  current_coag_icoag2      0.1075
+  current_coag_icoag3      0.0842
+  current_coag_icoag4      0.3129
+  current_coag_icoag5      1.0000
+  complete4_coag_icoag4    0.0052
+condensation, after 6 h
+  current ifuchs 2 idcmfp 2: H2SO4 7.35e-07 cm-3, Ddry 25.351 nm
+  current ifuchs 1 idcmfp 1: H2SO4 7.39e-07 cm-3, Ddry 25.351 nm
+  current ifuchs 3 idcmfp 2: H2SO4 1e+08 cm-3, Ddry 25.000 nm
+  current ifuchs 2 idcmfp 3: H2SO4 1e+08 cm-3, Ddry 25.000 nm
+suggested change (reject build) vs current, valid settings
+  coag_icoag1  byte-identical
+  coag_icoag2  byte-identical
+  coag_icoag3  byte-identical
+  cond_f2_d2   byte-identical
+  cond_f1_d1   byte-identical
+exit codes
+  current coag_icoag1 exit 0 
+  current coag_icoag2 exit 0 
+  current coag_icoag3 exit 0 
+  current coag_icoag4 exit 0 
+  current coag_icoag5 exit 0 
+  current coag_icoag1_debug exit 0 
+  current coag_icoag4_debug exit 132 
+  current coag_icoag5_debug exit 0 
+  complete4 coag_icoag4 exit 0 
+  reject coag_icoag1 exit 0 
+  reject coag_icoag2 exit 0 
+  reject coag_icoag3 exit 0 
+  reject coag_icoag4 exit 1 UKCA ERROR in UKCA_COAG_COFF_V: Unexpected ICOAG value
+  reject coag_icoag5 exit 1 UKCA ERROR in UKCA_COAG_COFF_V: Unexpected ICOAG value
+  current cond_f2_d2 exit 0 
+  current cond_f2_d2_debug exit 0 
+  reject cond_f2_d2 exit 0 
+  current cond_f1_d1 exit 0 
+  current cond_f1_d1_debug exit 0 
+  reject cond_f1_d1 exit 0 
+  current cond_f3_d2 exit 0 
+  current cond_f3_d2_debug exit 0 
+  reject cond_f3_d2 exit 1 UKCA ERROR in UKCA_COND_COFF_V: Unexpected IFUCHS value
+  current cond_f2_d3 exit 0 
+  current cond_f2_d3_debug exit 132 
+  reject cond_f2_d3 exit 1 UKCA ERROR in UKCA_COND_COFF_V: Unexpected IDCMFP value

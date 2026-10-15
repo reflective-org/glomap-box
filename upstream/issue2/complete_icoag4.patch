@@ -1,0 +1,21 @@
+--- a/src/ukca/ukca_coag_coff_v.F90
++++ b/src/ukca/ukca_coag_coff_v.F90
+@@ -329,12 +329,18 @@
+     ! .. following Allen & Raabe (1982) reanalysis of Millikan (1923)
+     ! .. UM originally used 1.249, 0.42 and -0.87 as in
+     ! .. Jacobson page 445 [following Kasten (1968) reanalysis of Millikan]
++    veli(:)=SQRT(term1*t(:)/(rhoi(:)*vi(:)))
++    dcoefi(:)=term2*cci(:)*t(:)/(ri(:)*dvisc(:))
++    mfppi(:)=term3*dcoefi(:)/veli(:)
+     knj(:)=mfpa(:)/rj(:)
+     ccj(:)=1.0+knj(:)*(1.257+0.4*EXP(-1.1/knj(:)))
+     ! .. n.b. use 1.257,0.4,1.1 as in Seinfeld & Pandis pg. 465
+     ! .. following Allen & Raabe (1982) reanalysis of Millikan (1923)
+     ! .. UM originally used 1.249, 0.42 and -0.87 as in
+     ! .. Jacobson page 445 [following Kasten (1968) reanalysis of Millikan]
++    velj(:)=SQRT(term1*t(:)/(rhoj(:)*vj(:)))
++    dcoefj(:)=term2*ccj(:)*t(:)/(rj(:)*dvisc(:))
++    mfppj(:)=term3*dcoefj(:)/velj(:)
+     termv3(:)=(2.0e6*boltzmann*t(:)/3.0/dvisc(:))
+     termv4(:)=                                                                 &
+      mfppi(:)*cci(:)/ri(:)/ri(:)+mfppj(:)*ccj(:)/rj(:)/rj(:)

@@ -1,0 +1,73 @@
+--- a/src/ukca/ukca_coag_coff_v.F90
++++ b/src/ukca/ukca_coag_coff_v.F90
+@@ -171,6 +171,8 @@
+ USE ukca_config_constants_mod, ONLY: boltzmann
+ USE parkind1,           ONLY: jprb, jpim
+ USE yomhook,            ONLY: lhook, dr_hook
++USE ereport_mod,        ONLY: ereport
++USE umPrintMgr,         ONLY: umMessage, umPrint
+ IMPLICIT NONE
+ 
+ ! Subroutine interface:
+@@ -231,6 +233,7 @@
+ REAL(KIND=jprb)               :: zhook_handle
+ 
+ CHARACTER(LEN=*), PARAMETER :: RoutineName='UKCA_COAG_COFF_V'
++INTEGER :: ierr
+ 
+ !
+ IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+@@ -241,6 +244,14 @@
+   RETURN
+ END IF
+ !
++! ICOAG=4 reads MFPPI and MFPPJ, which only ICOAG=1 computes
++IF (icoag < 1 .OR. icoag > 3) THEN
++  ierr = 1
++  WRITE(umMessage,'(A,I5)')'Unexpected Value of ICOAG ',icoag
++  CALL umPrint(umMessage,src='ukca_coag_coff_v')
++  CALL ereport('UKCA_COAG_COFF_V',ierr,'Unexpected ICOAG value')
++END IF
++!
+ term1=8.0*boltzmann/pi
+ term2=boltzmann/(6.0*pi)
+ term3=8.0/pi
+--- a/src/ukca/ukca_cond_coff_v.F90
++++ b/src/ukca/ukca_cond_coff_v.F90
+@@ -93,6 +93,8 @@
+ USE ukca_um_legacy_mod, ONLY: rgas => r
+ USE ukca_types_mod,   ONLY: log_small
+ USE yomhook,          ONLY: lhook, dr_hook
++USE ereport_mod,      ONLY: ereport
++USE umPrintMgr,       ONLY: umMessage, umPrint
+ USE parkind1,         ONLY: jprb, jpim
+ 
+ IMPLICIT NONE
+@@ -142,6 +144,7 @@
+ REAL(KIND=jprb)               :: zhook_handle
+ 
+ CHARACTER(LEN=*), PARAMETER :: RoutineName='UKCA_COND_COFF_V'
++INTEGER :: ierr
+ 
+ 
+ IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
+@@ -169,6 +172,19 @@
+ 
+ cc(:)=0.0
+ sinkarr(:)=0.0
++!
++IF (ifuchs < 1 .OR. ifuchs > 2) THEN
++  ierr = 1
++  WRITE(umMessage,'(A,I5)')'Unexpected Value of IFUCHS ',ifuchs
++  CALL umPrint(umMessage,src='ukca_cond_coff_v')
++  CALL ereport('UKCA_COND_COFF_V',ierr,'Unexpected IFUCHS value')
++END IF
++IF (idcmfp < 1 .OR. idcmfp > 2) THEN
++  ierr = 2
++  WRITE(umMessage,'(A,I5)')'Unexpected Value of IDCMFP ',idcmfp
++  CALL umPrint(umMessage,src='ukca_cond_coff_v')
++  CALL ereport('UKCA_COND_COFF_V',ierr,'Unexpected IDCMFP value')
++END IF
+ 
+ ! .. Calc. thermal velocity of condensable gas
+ WHERE (mask(:)) vel_cp(:)=term1*tsqrt(:)

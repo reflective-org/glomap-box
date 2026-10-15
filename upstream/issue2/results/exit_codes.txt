@@ -1,0 +1,26 @@
+current coag_icoag1 exit 0 
+current coag_icoag2 exit 0 
+current coag_icoag3 exit 0 
+current coag_icoag4 exit 0 
+current coag_icoag5 exit 0 
+current coag_icoag1_debug exit 0 
+current coag_icoag4_debug exit 132 
+current coag_icoag5_debug exit 0 
+complete4 coag_icoag4 exit 0 
+reject coag_icoag1 exit 0 
+reject coag_icoag2 exit 0 
+reject coag_icoag3 exit 0 
+reject coag_icoag4 exit 1 UKCA ERROR in UKCA_COAG_COFF_V: Unexpected ICOAG value
+reject coag_icoag5 exit 1 UKCA ERROR in UKCA_COAG_COFF_V: Unexpected ICOAG value
+current cond_f2_d2 exit 0 
+current cond_f2_d2_debug exit 0 
+reject cond_f2_d2 exit 0 
+current cond_f1_d1 exit 0 
+current cond_f1_d1_debug exit 0 
+reject cond_f1_d1 exit 0 
+current cond_f3_d2 exit 0 
+current cond_f3_d2_debug exit 0 
+reject cond_f3_d2 exit 1 UKCA ERROR in UKCA_COND_COFF_V: Unexpected IFUCHS value
+current cond_f2_d3 exit 0 
+current cond_f2_d3_debug exit 132 
+reject cond_f2_d3 exit 1 UKCA ERROR in UKCA_COND_COFF_V: Unexpected IDCMFP value
