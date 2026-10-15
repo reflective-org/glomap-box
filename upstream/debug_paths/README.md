@@ -15,3 +15,6 @@ Test case behind https://github.com/MetOffice/ukca/issues/58 (GLOMAP-JAX UP-7 an
 ```sh
 upstream/debug_paths/run.sh   # writes results.txt
 ```
+
+Precision: `GLOMAP_BOX_REAL=8 upstream/debug_paths/run.sh` builds with `-fdefault-real-8`; the
+same two crashes and the same byte-identical comparison.

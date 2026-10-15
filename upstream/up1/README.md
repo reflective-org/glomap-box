@@ -26,3 +26,7 @@ upstream/up1/run.sh
 Sulfate mass is the same in all runs (0.381 µg m⁻³); 60 s steps change N by less than 0.05 %.
 Vendored UKCA commit 387c5bb (see `PROVENANCE.md`); on UKCA `main` (b86cab3) the line is
 unchanged.
+
+Precision: glomap-box builds with default REAL (4 bytes). `GLOMAP_BOX_REAL=8 upstream/up1/run.sh`
+builds with `-fdefault-real-8` (as the UM runs); every number above is the same at the precision
+shown (N after 72 h 1215.8 instead of 1215.7 cm⁻³ at 900 s).

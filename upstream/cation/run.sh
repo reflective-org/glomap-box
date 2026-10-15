@@ -7,16 +7,22 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
-mkdir -p "$here/work" "$here/results"
+# GLOMAP_BOX_REAL=8 builds with -fdefault-real-8 (64-bit REAL, as the UM runs); the default is
+# glomap-box as shipped (default REAL, 4 bytes)
+extra=""; [ "${GLOMAP_BOX_REAL:-4}" = 8 ] && extra="-fdefault-real-8"
+fcflags="-O2 -ffree-line-length-none -fno-range-check $extra -Jbuild -Ibuild"
+wd="$here/work-real${GLOMAP_BOX_REAL:-4}"   # build trees, one per precision
+dbgflags="-O0 -g -ffree-line-length-none -fno-range-check -fcheck=bounds,pointer -ffpe-trap=invalid,zero,overflow -finit-real=snan $extra -Jbuild-debug -Ibuild-debug"
+mkdir -p "$wd" "$here/results"
 python3 "$here/check_rows.py" || exit 1
 for v in current fixed; do
-  mkdir -p "$here/work/$v"
-  git -C "$repo" archive HEAD src Makefile tools | tar -x -C "$here/work/$v"
-  if [ "$v" = fixed ]; then patch -s -d "$here/work/$v" -p1 < "$here/fix_cation_slots.patch"; fi
-  make -s -C "$here/work/$v" > "$here/work/$v/build.log" || exit 1
+  mkdir -p "$wd/$v"
+  git -C "$repo" archive HEAD src Makefile tools | tar -x -C "$wd/$v"
+  if [ "$v" = fixed ]; then patch -s -d "$wd/$v" -p1 < "$here/fix_cation_slots.patch"; fi
+  make -s -C "$wd/$v" FCFLAGS="$fcflags" > "$wd/$v/build.log" || exit 1
   for rh in 0.40 0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.80 0.85 0.90; do
-    sed -e "s|@RH@|$rh|" -e "s|@OUT@|$here/results/${v}_rh$rh.csv|" "$here/seasalt.nml" > "$here/work/$v/rh$rh.nml"
-    (cd "$here/work/$v" && ./bin/glomap_box "rh$rh.nml" > "rh$rh.log") || exit 1
+    sed -e "s|@RH@|$rh|" -e "s|@OUT@|$here/results/${v}_rh$rh.csv|" "$here/seasalt.nml" > "$wd/$v/rh$rh.nml"
+    (cd "$wd/$v" && ./bin/glomap_box "rh$rh.nml" > "rh$rh.log") || exit 1
   done
 done
 python3 "$here/plot_cation.py"

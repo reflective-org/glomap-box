@@ -8,21 +8,27 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
-mkdir -p "$here/work" "$here/results"
+# GLOMAP_BOX_REAL=8 builds with -fdefault-real-8 (64-bit REAL, as the UM runs); the default is
+# glomap-box as shipped (default REAL, 4 bytes)
+extra=""; [ "${GLOMAP_BOX_REAL:-4}" = 8 ] && extra="-fdefault-real-8"
+fcflags="-O2 -ffree-line-length-none -fno-range-check $extra -Jbuild -Ibuild"
+wd="$here/work-real${GLOMAP_BOX_REAL:-4}"   # build trees, one per precision
+dbgflags="-O0 -g -ffree-line-length-none -fno-range-check -fcheck=bounds,pointer -ffpe-trap=invalid,zero,overflow -finit-real=snan $extra -Jbuild-debug -Ibuild-debug"
+mkdir -p "$wd" "$here/results"
 for v in current fixed; do
-  mkdir -p "$here/work/$v"
-  git -C "$repo" archive HEAD src Makefile tools | tar -x -C "$here/work/$v"
-  if [ "$v" = fixed ]; then patch -s -d "$here/work/$v" -p1 < "$here/fix_icondiam.patch"; fi
-  make -s -C "$here/work/$v" > "$here/work/$v/build.log" || exit 1
+  mkdir -p "$wd/$v"
+  git -C "$repo" archive HEAD src Makefile tools | tar -x -C "$wd/$v"
+  if [ "$v" = fixed ]; then patch -s -d "$wd/$v" -p1 < "$here/fix_icondiam.patch"; fi
+  make -s -C "$wd/$v" FCFLAGS="$fcflags" > "$wd/$v/build.log" || exit 1
 done
-objs=$(ls "$here"/work/current/build/*.o | grep -v '/glomap_box.o$')
-gfortran -O2 -ffree-line-length-none -fno-range-check -I"$here/work/current/build" \
-  -o "$here/work/icondiam_check" "$here/icondiam_check.F90" $objs || exit 1
-(cd "$here/results" && "$here/work/icondiam_check")
+objs=$(ls "$wd"/current/build/*.o | grep -v '/glomap_box.o$')
+gfortran -O2 -ffree-line-length-none -fno-range-check $extra -I"$wd/current/build" \
+  -o "$wd/icondiam_check" "$here/icondiam_check.F90" $objs || exit 1
+(cd "$here/results" && "$wd/icondiam_check")
 for run in "current 1" "current 2" "fixed 2"; do
   set -- $run
   sed -e "s|@OUT@|$here/results/box_$1_icondiam$2.csv|" -e "s|@ICONDIAM@|$2|" \
-      "$here/box_uptake.nml" > "$here/work/$1/box_icondiam$2.nml"
-  (cd "$here/work/$1" && ./bin/glomap_box "box_icondiam$2.nml" > "box_icondiam$2.log") || exit 1
+      "$here/box_uptake.nml" > "$wd/$1/box_icondiam$2.nml"
+  (cd "$wd/$1" && ./bin/glomap_box "box_icondiam$2.nml" > "box_icondiam$2.log") || exit 1
 done
 python3 "$here/plot_icondiam.py"

@@ -21,3 +21,7 @@ upstream/cation/run.sh
 
 Result: as committed, sea-salt wet diameters are 4.8–11.7 % smaller at RH 50–90 % (14–31 % less
 wet volume), the same for both modes. GLOMAP caps the RH used here at 90 %.
+
+Precision: `GLOMAP_BOX_REAL=8 upstream/cation/run.sh` builds with `-fdefault-real-8` (as the UM
+runs); wet/dry ratios move by at most 0.002 (1.476 at RH 60 %, 1.999 at 85 %, 2.247 at 90 %, as
+committed) and every percentage stays within 0.1 point.

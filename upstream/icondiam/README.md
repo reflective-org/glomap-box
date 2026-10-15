@@ -25,3 +25,6 @@ upstream/icondiam/run.sh
 Result: the nucleation and Aitken modes take up 1.41–1.54 times the exact uptake of their size
 distribution with the coded radius, 0.98–1.05 with the corrected one, and 0.65–0.73 with the
 median radius (`icondiam = 1`). The box model gives the same ratios (2.171 and 1.443).
+
+Precision: `GLOMAP_BOX_REAL=8 upstream/icondiam/run.sh` builds with `-fdefault-real-8` (as the UM
+runs); the table is unchanged and the box ratios are 2.171 and 1.444 (1.443 here).

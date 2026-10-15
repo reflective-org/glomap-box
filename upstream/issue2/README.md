@@ -31,3 +31,6 @@ the others stop with `UKCA ERROR ... Unexpected ... value`. With `complete_icoag
 `icoag = 4` removes 99.5 % of the particles in 72 h (N/N₀ = 0.005, against 0.08–0.12 for
 `icoag` 1–3) because its kernel for 25 nm particles at 50 hPa is about 1000 times the
 `icoag = 1` kernel.
+
+Precision: `GLOMAP_BOX_REAL=8 upstream/issue2/run.sh` builds with `-fdefault-real-8` (as the UM
+runs); `results.txt` is unchanged.
