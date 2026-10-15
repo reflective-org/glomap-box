@@ -1,0 +1,23 @@
+! MetOffice/ukca#57: pure sea-salt (NaCl) accumulation (200 nm) and coarse (1.5 um) soluble modes,
+! 283 K, 1000 hPa, all processes off: one step computes the wet size at RH = @RH@.
+&box_run
+  run_name = 'seasalt', nsteps = 1, dt_chem = 1.0, nmts = 1, nzts = 1, output_every = 1,
+  output_file = '@OUT@', verbose = 0
+/
+&box_env
+  temperature = 283.0, pressure = 1.0e5, rel_humid = @RH@, spec_humid = -1.0,
+  height = 100.0, pbl_height = 800.0, box_volume = 1.0
+/
+&box_aerosol
+  i_mode_setup = 1
+  nd_init  = 0.0, 0.0, 100.0, 3.0, 0.0, 0.0, 0.0, 0.0
+  dp_init  = -1.0, -1.0, 200.0e-9, 1.5e-6, -1.0, -1.0, -1.0, -1.0
+  mfrac_init(3,:) = 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+  mfrac_init(4,:) = 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+/
+&box_gas
+  h2so4_init = 0.0, h2so4_prod = 0.0, sec_org_init = 0.0, sec_org_prod = 0.0
+/
+&box_process
+  cond_on = 0, nucl_on = 0, coag_on = 0, bln_on = 0, icoag = 1, imerge = 1
+/

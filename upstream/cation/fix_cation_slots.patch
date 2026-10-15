@@ -1,0 +1,40 @@
+--- a/src/ukca/ukca_volume_mode.F90
++++ b/src/ukca/ukca_volume_mode.F90
+@@ -394,7 +394,7 @@
+ 
+       IF (component(imode,cp_cl) .OR. (glomap_config%i_mode_setup == 11)) THEN
+         ! assume complete dissociation
+-        cl(:,3)=mdcopy(:,imode,cp_cl)/avogadro ! [Na] in moles per cc (air)
++        cl(:,2)=mdcopy(:,imode,cp_cl)/avogadro ! [Na] in moles per cc (air)
+         cl(:,-4)=mdcopy(:,imode,cp_cl)/avogadro ! [Cl] in moles per cc (air)
+       END IF
+ 
+@@ -402,7 +402,7 @@
+       IF (UBOUND(component,DIM=2) >= cp_no3) THEN
+ 
+         IF (component(imode,cp_nh4)) THEN ! assume complete dissociation
+-          cl(:,2)=md(:,imode,cp_nh4)/avogadro ! [NH4] in moles per cc (air)
++          cl(:,3)=md(:,imode,cp_nh4)/avogadro ! [NH4] in moles per cc (air)
+         END IF
+ 
+         IF (component(imode,cp_no3)) THEN ! assume complete dissociation
+@@ -410,7 +410,7 @@
+         END IF
+ 
+         IF (component(imode,cp_nn)) THEN ! assume complete dissociation
+-          cl(:,3)=cl(:,3)+md(:,imode,cp_nn)/avogadro
++          cl(:,2)=cl(:,2)+md(:,imode,cp_nn)/avogadro
+                     ! [Na] in moles per cc (air)
+           cl(:,-3)=cl(:,-3)+md(:,imode,cp_nn)/avogadro
+                     ! [NO3] in moles per cc (air)
+--- a/src/ukca/ukca_water_content_v.F90
++++ b/src/ukca/ukca_water_content_v.F90
+@@ -130,7 +130,7 @@
+ CHARACTER(LEN=*), PARAMETER :: RoutineName='UKCA_WATER_CONTENT_V'
+ 
+ DATA (z(i),i=-nanion,ncation)/1.0,1.0,2.0,1.0,0.0,1.0,1.0,1.0/
+-!                                    Cl NO3 SO4 HSO4 H2O  H NH4  Na
++!                                    Cl NO3 SO4 HSO4 H2O  H  Na NH4
+ 
+ ! As this subroutine is in an OMP parallel section,
+ ! the use of the DATA statements cause y to be shared between threads,
