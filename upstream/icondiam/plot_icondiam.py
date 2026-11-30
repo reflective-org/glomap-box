@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Figure for the icondiam issue: uptake of a whole log-normal mode at the radius each option uses,
 divided by the exact uptake of the mode, from icondiam_check.csv (ukca_cond_coff_v, H2SO4,
 ifuchs = 2, idcmfp = 2, se = 1). Solid: 220 K, 50 hPa; dashed: 288 K, 1000 hPa."""

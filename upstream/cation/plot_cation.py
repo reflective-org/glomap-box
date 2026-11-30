@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Figure for the Na/NH4 slot issue. (a) Binary molality from the two chloride rows of
 ukca_water_content_v (y(2,-4) labelled Na+ Cl-, y(3,-4) labelled NH4+ Cl-) against water activity,
 with NaCl and NH4Cl from osmotic coefficients at 25 C (Robinson and Stokes 1959) and the saturation

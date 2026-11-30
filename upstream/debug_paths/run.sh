@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Reproduces MetOffice/ukca#58. Builds glomap-box from the committed HEAD as:
 #   upstream  HEAD with patches/0001 reversed, i.e. UKCA's ukca_aero_step (release and debug)
 #   head      HEAD as committed (patch 0001 = the UP-7 change)

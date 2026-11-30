@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rows of the binary-molality table in src/ukca/ukca_water_content_v.F90 (read from the source),
 evaluated at each salt's saturation point (25 C) and, for the chloride rows, against NaCl from its
 osmotic coefficients (Robinson and Stokes 1959). Writes results/rows.txt."""

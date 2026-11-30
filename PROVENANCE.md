@@ -20,7 +20,7 @@ make verify-vendor UKCA_ROOT=/path/to/ukca
 | upstream repository | `https://github.com/MetOffice/ukca` |
 | upstream commit | `387c5bb0f1166e67f029930ba624bf159bc68627` |
 | upstream tag/branch | `main` (release 2026.7.1 lineage) |
-| licence | BSD 3-Clause, Crown Copyright Met Office (see `LICENCE`) |
+| licence | BSD 3-Clause, Crown Copyright Met Office (see `LICENCE-UKCA`) |
 | files vendored | 46 (44 byte-identical, 2 patched) |
 
 Individual GLOMAP science routines additionally carry

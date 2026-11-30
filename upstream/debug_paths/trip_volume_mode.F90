@@ -1,3 +1,4 @@
+! SPDX-License-Identifier: Apache-2.0
 ! MetOffice/ukca#58 (UP-11): builds a normal soluble Aitken mode with the box model's init_state,
 ! sets its dry diameter to 0 and calls ukca_volume_mode directly, which trips the size check at
 ! L704-L708; the summary written into cmessage at L856-L876 then overflows its 256 characters.

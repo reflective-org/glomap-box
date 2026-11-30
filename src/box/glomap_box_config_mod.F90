@@ -1,8 +1,6 @@
 ! *****************************COPYRIGHT*******************************
-! (c) 2026. Standalone GLOMAP-mode box model driver.
-!
-! This file is NEW code written for the box model. It is released under
-! the same BSD 3-Clause licence as the vendored UKCA sources (see LICENCE).
+! Copyright 2026 Reflective. Standalone GLOMAP-mode box model driver.
+! SPDX-License-Identifier: Apache-2.0 (see LICENCE and NOTICE)
 ! *****************************COPYRIGHT*******************************
 !
 ! Description:

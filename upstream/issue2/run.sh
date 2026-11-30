@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Reproduces MetOffice/ukca#55 (icoag, ifuchs, idcmfp never range-checked; icoag = 4 reads
 # unset mfppi/mfppj). Builds glomap-box from the committed HEAD as:
 #   current     as committed (release and debug builds)

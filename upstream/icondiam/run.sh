@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Reproduces MetOffice/ukca#56 (icondiam = 2 uses exp(0.5*aa**2*ln2 sigma) where Lehtinen et al.
 # (2003) give exp(0.5*aa*ln2 sigma)). Builds glomap-box from the committed HEAD as is ("current")
 # and with fix_icondiam.patch ("fixed") under work/; icondiam_check.F90 (linked against current)

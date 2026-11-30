@@ -1,0 +1,23 @@
+glomap-box: a standalone GLOMAP-mode aerosol box model
+Copyright 2026 Reflective
+
+This repository is under two licences.
+
+Apache License 2.0 (see LICENCE)
+  Everything not listed below: the box-model driver in src/box/, the build
+  (Makefile), tools/, tests/, namelists/, the documentation, and the test
+  programs, scripts, figures and results under upstream/.
+
+BSD 3-Clause, Crown Copyright Met Office (see LICENCE-UKCA)
+  src/ukca/           Source files copied from the UKCA repository
+                      (https://github.com/MetOffice/ukca), with their original
+                      copyright headers. Some GLOMAP routines are additionally
+                      (c) University of Leeds 2008, licensed to the Met Office
+                      under the UKCA collaboration agreement. Two of these files
+                      carry the fixes in patches/. See PROVENANCE.md.
+  patches/*.patch     Changes to UKCA source files.
+  upstream/*/*.patch  Proposed changes to UKCA source files, offered upstream
+                      under UKCA's own licence.
+
+This product includes software developed by the Met Office and the
+University of Leeds as part of UKCA.

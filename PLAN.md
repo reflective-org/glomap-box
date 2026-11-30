@@ -26,7 +26,8 @@ Established by inspecting `MetOffice/ukca` at `387c5bb`, before writing code:
 
 4. **Licensing permits redistribution.** UKCA is BSD 3-Clause (Crown Copyright
    Met Office; GLOMAP routines additionally University of Leeds 2008). Copying
-   files unmodified with headers and `LICENCE` retained is compliant.
+   files unmodified with headers and the licence (now `LICENCE-UKCA`) retained is
+   compliant.
 
 5. **Feasibility was proven before committing to a design.** All 45 files
    compiled clean with `gfortran -O0`, then linked and ran a throwaway driver

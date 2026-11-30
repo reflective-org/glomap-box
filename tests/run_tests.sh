@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Regression tests for the standalone GLOMAP-mode box model.
 #
 # Each test isolates one microphysical process and asserts a property that

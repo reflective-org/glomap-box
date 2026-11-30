@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Reproduces MetOffice/ukca#57 (Na and NH4 cation slots swapped between ukca_volume_mode and the
 # coefficient table in ukca_water_content_v). check_rows.py tests the table against salt data;
 # glomap-box is built as committed ("current") and with fix_cation_slots.patch ("fixed") under

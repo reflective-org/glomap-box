@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Figure and summary for MetOffice/ukca#55 from the runs written by run.sh.
 
 (a) particle number, Aitken-only coagulation (the #54 case, factor 3 in place), by icoag; icoag = 4

@@ -1,6 +1,6 @@
 ! *****************************COPYRIGHT*******************************
-! (c) 2026. Standalone GLOMAP-mode box model driver.
-! New code, BSD 3-Clause (see LICENCE).
+! Copyright 2026 Reflective. Standalone GLOMAP-mode box model driver.
+! SPDX-License-Identifier: Apache-2.0 (see LICENCE and NOTICE)
 ! *****************************COPYRIGHT*******************************
 !
 ! Description:

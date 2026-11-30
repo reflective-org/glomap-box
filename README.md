@@ -194,7 +194,11 @@ generic λ ∝ T/p form diverges from UKCA's λ ∝ T²/((T+120)·p) by ~9% at
 
 ## Licence
 
-BSD 3-Clause. Vendored UKCA sources are Crown Copyright Met Office with
-University of Leeds contributions; see `LICENCE` and `PROVENANCE.md`. New
-driver code in `src/box/`, `tools/` and `tests/` is released under the same
-terms.
+The box model, tools, tests and everything else written for this repository
+are released under the Apache License 2.0 (`LICENCE`).
+
+The vendored UKCA sources in `src/ukca/`, and the patches to them in
+`patches/` and `upstream/*/`, stay under UKCA's BSD 3-Clause licence
+(`LICENCE-UKCA`): Crown Copyright Met Office, with University of Leeds
+contributions. `NOTICE` says which licence covers which path, and
+`PROVENANCE.md` records where each vendored file came from.

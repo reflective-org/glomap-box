@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Verify that src/ukca/ equals upstream UKCA plus exactly the patches in
 # patches/, and nothing else.
 #

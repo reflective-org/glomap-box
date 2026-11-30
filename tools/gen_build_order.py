@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Emit the Fortran source files under src/ in a valid compilation order.
 
 Fortran module files must be compiled before anything that USEs them. This

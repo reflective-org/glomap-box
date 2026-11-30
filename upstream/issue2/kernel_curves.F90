@@ -1,3 +1,4 @@
+! SPDX-License-Identifier: Apache-2.0
 ! Coagulation kernel of two equal dry sulfate particles from ukca_coag_coff_v, for icoag = 1-4,
 ! at 220 K / 50 hPa and 288 K / 1000 hPa. Air mean free path and viscosity from set_box_env,
 ! which uses the ukca_aero_ctl expressions. Writes kernel_curves.csv (kernel in cm3 s-1).

@@ -1,3 +1,4 @@
+! SPDX-License-Identifier: Apache-2.0
 ! Uptake of a whole log-normal mode, exact (ukca_cond_coff_v integrated over the mode) against
 ! N * cc(r) at the radius each icondiam option uses: the median (icondiam = 1),
 ! r_g*exp(0.5*aa**2*ln(sg)**2) (icondiam = 2 as coded in ukca_conden) and

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Reproduces MetOffice/ukca#54 (UP-1, the factor of 3 in ukca_solvecoagnucl_v).
 # Builds glomap-box from the committed HEAD twice, as is and with
 # remove_factor3.patch applied, runs aitken_72h.nml in both with 900 s and 60 s

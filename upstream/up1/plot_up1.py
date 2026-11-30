@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Figure and summary for MetOffice/ukca#54 (UP-1) from the runs written by run.sh.
 
 Sulfate Aitken mode, 1e4 cm-3 at 25 nm dry, sigma_g 1.59 (i_mode_setup = 1), coagulation only,
