@@ -19,5 +19,9 @@ BSD 3-Clause, Crown Copyright Met Office (see LICENCE-UKCA)
   upstream/*/*.patch  Proposed changes to UKCA source files, offered upstream
                       under UKCA's own licence.
 
+CC BY-SA 4.0
+  CODE_OF_CONDUCT.md  Adapted from the Contributor Covenant 3.0; see the
+                      attribution at the end of the file.
+
 This product includes software developed by the Met Office and the
 University of Leeds as part of UKCA.
